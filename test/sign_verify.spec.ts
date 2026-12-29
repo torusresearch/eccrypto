@@ -125,5 +125,14 @@ describe("Functions: sign & verify", () => {
       );
       await expect(ec.verify(ecdsaCompressedPublicKey, msg, ecdsaSignature)).resolves.toBeNull();
     });
+
+    it("should verify a signature with a high S value created by OpenSSL", async () => {
+      const opensslSignature = hexToBytes(
+        "3045022040230b8a4973938f89c13b97212cebfc8f7cbe7bf7c2f85359c8484099e7b67d022100c346e1e3456849e4b00a4898a61f08c455f6d30878c5642a86db01c171e95625"
+      );
+      await expect(ec.verify(ecdsaPublicKey, msg, opensslSignature)).resolves.toBeNull();
+      await expect(ec.verify(ecdsaCompressedPublicKey, msg, opensslSignature)).resolves.toBeNull();
+      await expect(ec.verify(ecdsaPublicKey, new Uint8Array(32).fill(1), opensslSignature)).rejects.toThrow("Bad signature");
+    });
   });
 });

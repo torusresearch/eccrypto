@@ -190,7 +190,8 @@ export const sign = async function (privateKey: Uint8Array, msg: Uint8Array): Pr
 export const verify = async function (publicKey: Uint8Array, msg: Uint8Array, sig: Uint8Array): Promise<null> {
   assertValidPublicKey(publicKey);
   assertValidMessage(msg);
-  if (secp256k1.verify(sig, msg, publicKey, { prehash: false, format: "der" })) return null;
+  // Accept high-S signatures as well: they are valid ECDSA, and other signers (e.g. OpenSSL) don't normalize S.
+  if (secp256k1.verify(sig, msg, publicKey, { prehash: false, format: "der", lowS: false })) return null;
   throw new Error("Bad signature");
 };
 
