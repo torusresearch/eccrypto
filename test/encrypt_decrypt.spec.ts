@@ -77,6 +77,13 @@ describe("Functions: encrypt & decrypt", () => {
       const badPublicKey = new Uint8Array(32).fill(4);
       await expect(eccrypto.encrypt(badPublicKey, new TextEncoder().encode("test"), encOpts)).rejects.toThrow("Bad public key");
     });
+
+    it("should throw 'Bad private key' on bad ephemPrivateKey when encrypting", async () => {
+      const msg = new TextEncoder().encode("test");
+      await expect(eccrypto.encrypt(publicKey, msg, { ephemPrivateKey: new Uint8Array(31).fill(4) })).rejects.toThrow("Bad private key");
+      await expect(eccrypto.encrypt(publicKey, msg, { ephemPrivateKey: new Uint8Array(32) })).rejects.toThrow("Bad private key");
+      await expect(eccrypto.encrypt(publicKey, msg, { ephemPrivateKey: new Uint8Array(32).fill(255) })).rejects.toThrow("Bad private key");
+    });
   });
 
   describe("decrypt", () => {

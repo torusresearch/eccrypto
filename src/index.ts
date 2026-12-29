@@ -226,11 +226,8 @@ export const encrypt = async function (
   opts = opts || {};
   const padding = opts.padding ?? true;
 
-  let ephemPrivateKey = opts.ephemPrivateKey || randomBytes(32);
-  // There is a very unlikely possibility that it is not a valid key
-  while (!isValidPrivateKey(ephemPrivateKey)) {
-    ephemPrivateKey = opts.ephemPrivateKey || randomBytes(32);
-  }
+  // getPublic throws "Bad private key" if the caller passed an invalid key.
+  const ephemPrivateKey = opts.ephemPrivateKey || generatePrivate();
   const ephemPublicKey = getPublic(ephemPrivateKey);
   const deriveLocal = padding ? derivePadded : deriveUnpadded;
   const Px = await deriveLocal(ephemPrivateKey, publicKeyTo);
